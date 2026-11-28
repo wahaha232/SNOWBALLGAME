@@ -2,75 +2,115 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="description" content="經典打雪仗遊戲 Snowcraft 現代網頁重製版 - 用滑鼠控制紅隊與綠隊展開雪球大戰！">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="經典打雪仗遊戲 Snowcraft 現代網頁重製版 - 用滑鼠或觸控控制紅隊與綠隊展開雪球大戰！">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#000080">
+  <meta name="theme-color" content="#0f2b5b">
   <link rel="canonical" href="https://wahaha232.github.io/SNOWBALLGAME/">
-  <title data-i18n="pageTitle">★彡 SNOWCRAFT 打雪仗 彡★</title>
+  <title data-i18n="pageTitle">SNOWCRAFT 打雪仗</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon">
-  <link rel="apple-touch-icon" href="assets/images/favicon.ico">
+  <link rel="icon" href="assets/images/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 </head>
 <body>
 
+  <a href="#game-stage" class="skip-link visually-hidden" data-i18n="skipToGame">跳至遊戲區域</a>
+
   <div id="page">
-
-    <div id="banner">
-      <button id="lang-toggle" class="lang-btn">EN</button>
-      <div class="marquee-wrap">
-        <div class="marquee-text" data-i18n="marquee">❄ 歡迎光臨 SNOWCRAFT 打雪仗小遊戲主頁 ❄ 本站最適合以 800x600 解析度瀏覽 ❄ 歡迎光臨 SNOWCRAFT 打雪仗小遊戲主頁 ❄</div>
-      </div>
-      <h1>❄ SNOWCRAFT ❄<br><span class="subtitle" data-i18n="subtitle">～經典打雪仗網頁遊戲～</span></h1>
-    </div>
-
-    <div id="stage-frame">
-      <div id="game-container">
-        <canvas id="gameCanvas"></canvas>
-        <div id="ui-overlay">
-          <div id="score">0</div>
-          <div id="level">Level 1</div>
-          <div id="message" class="hidden"></div>
-          <div id="start-screen">
-            <h1>❄ Snowcraft ❄</h1>
-            <p data-i18n="startSubtitle">經典打雪仗</p>
-            <p class="controls" data-i18n="startControls">操作：點擊並按住紅帽角色移動，放開滑鼠投擲雪球</p>
-            <button id="start-btn" data-i18n="startBtn">開始遊戲</button>
-          </div>
-          <div id="game-over" class="hidden">
-            <h2 data-i18n="gameOverTitle">遊戲結束</h2>
-            <p id="final-score">分數：0</p>
-            <button id="restart-btn" data-i18n="restartBtn">再玩一次</button>
-          </div>
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">❄</div>
+        <div class="brand-text">
+          <h1>SNOWCRAFT</h1>
+          <p class="subtitle" data-i18n="subtitle">經典打雪仗網頁遊戲</p>
         </div>
       </div>
-    </div>
 
-    <table id="howto-table" cellpadding="0" cellspacing="0">
-      <tr><td class="howto-title" data-i18n="howtoTitle">📜 遊戲說明 README.TXT 📜</td></tr>
-      <tr><td class="howto-body">
-        <ul>
-          <li data-i18n="howto1">🖱️ 用滑鼠<b>點擊並按住</b>下方紅帽角色</li>
-          <li data-i18n="howto2">🖱️ 移動滑鼠<b>拖曳</b>該角色（只能在下半場活動）</li>
-          <li data-i18n="howto3">🖱️ <b>放開滑鼠</b>即可朝滑鼠方向投擲雪球，按住越久力道越強</li>
-          <li data-i18n="howto4">🎯 目標：打倒所有綠色敵人進入下一關</li>
-          <li data-i18n="howto5">❤️ 紅隊每位角色可承受 <b>2 次</b>命中，綠隊 <b>3 次</b></li>
-          <li data-i18n="howto6">💀 全部紅隊倒下則遊戲結束</li>
+      <div class="toolbar" role="toolbar" aria-label="Game controls" data-i18n-aria="toolbarLabel">
+        <div class="best-pill" aria-live="polite">
+          <span aria-hidden="true">🏆</span>
+          <span class="best-label" data-i18n="bestLabel">最高分</span>
+          <strong id="best-score">0</strong>
+        </div>
+        <button id="pause-btn" type="button" class="tool-btn" aria-label="暫停遊戲" disabled>
+          <span class="btn-icon" aria-hidden="true">⏸</span>
+          <span class="btn-label" data-i18n="pauseBtn">暫停</span>
+        </button>
+        <button id="mute-btn" type="button" class="tool-btn" aria-pressed="false" aria-label="靜音">
+          <span class="btn-icon" aria-hidden="true">🔊</span>
+          <span class="btn-label" data-i18n="soundOn">音效</span>
+        </button>
+        <button id="lang-toggle" type="button" class="tool-btn lang-btn" aria-label="切換為英文">EN</button>
+      </div>
+    </header>
+
+    <main id="game-stage" tabindex="-1">
+      <section class="stage-frame" aria-label="Snowcraft Arena" data-i18n-aria="arenaLabel">
+        <div id="game-container">
+          <canvas id="gameCanvas" role="img" aria-label="Snowcraft 打雪仗遊戲畫布"></canvas>
+
+          <div id="ui-overlay">
+            <div class="hud-bar">
+              <div id="level" class="hud-pill" aria-live="polite">第1關</div>
+              <div id="score" class="hud-pill hud-score" aria-live="polite">0</div>
+            </div>
+
+            <div id="message" class="stage-toast hidden" role="status" aria-live="polite"></div>
+
+            <div id="start-screen" class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+              <div class="overlay-badge" aria-hidden="true">⛄</div>
+              <h2 id="start-title">SNOWCRAFT</h2>
+              <p class="overlay-subtitle" data-i18n="startSubtitle">經典打雪仗 · 現代重製版</p>
+              <p class="controls" data-i18n="startControls">按住紅隊角色拖曳閃躲，放開即可蓄力投擲雪球</p>
+              <button id="start-btn" type="button" class="primary-btn" data-i18n="startBtn">開始遊戲</button>
+            </div>
+
+            <div id="pause-screen" class="overlay-card hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+              <div class="overlay-badge" aria-hidden="true">⏸</div>
+              <h2 id="pause-title" data-i18n="pauseTitle">遊戲已暫停</h2>
+              <p class="controls" data-i18n="pauseHint">按 P 或點擊下方按鈕繼續對戰</p>
+              <div class="overlay-actions">
+                <button id="resume-btn" type="button" class="primary-btn" data-i18n="resumeBtn">繼續遊戲</button>
+                <button id="pause-restart-btn" type="button" class="secondary-btn" data-i18n="restartBtn">重新開始</button>
+              </div>
+            </div>
+
+            <div id="game-over" class="overlay-card hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+              <div class="overlay-badge" aria-hidden="true">❄️</div>
+              <h2 id="gameover-title" data-i18n="gameOverTitle">遊戲結束</h2>
+              <p id="final-score" class="final-score">分數：0</p>
+              <p id="final-best" class="final-best"></p>
+              <button id="restart-btn" type="button" class="primary-btn" data-i18n="restartBtn">再玩一次</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="howto-card" aria-labelledby="howto-heading">
+        <div class="howto-header">
+          <h2 id="howto-heading" data-i18n="howtoTitle">玩法說明</h2>
+          <span class="howto-chip" data-i18n="howtoChip">支援滑鼠與觸控</span>
+        </div>
+        <ul class="howto-grid" role="list">
+          <li class="howto-item" data-i18n="howto1"></li>
+          <li class="howto-item" data-i18n="howto2"></li>
+          <li class="howto-item" data-i18n="howto3"></li>
+          <li class="howto-item" data-i18n="howto4"></li>
+          <li class="howto-item" data-i18n="howto5"></li>
+          <li class="howto-item" data-i18n="howto6"></li>
         </ul>
-      </td></tr>
-    </table>
+      </section>
+    </main>
 
-    <div id="footer">
-      <hr>
-      <p>© <span id="year"></span> <span data-i18n="footerCopy">Snowcraft 打雪仗小遊戲 ｜ 最佳瀏覽環境：Netscape Navigator 4.0 以上 😉</span></p>
-      <p class="blink" data-i18n="footerBlink">👷 本網站持續施工中 👷</p>
-    </div>
-
+    <footer class="site-footer">
+      <p>© <span id="year"></span> <span data-i18n="footerCopy">Snowcraft 打雪仗網頁遊戲</span></p>
+      <p class="footer-note" data-i18n="footerNote">按 P 或 Esc 可隨時暫停遊戲</p>
+    </footer>
   </div>
 
-  <script src="i18n.js"></script>
-  <script src="game.js"></script>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script src="i18n.js" defer></script>
+  <script src="game.js" defer></script>
 </body>
 </html>
